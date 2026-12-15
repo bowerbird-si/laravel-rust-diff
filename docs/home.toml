@@ -1,0 +1,73 @@
+tagline = "Rust port of sebastian/diff: Myers line diff, unified and diff-only output builders, and unified diff parser."
+lead = "Compute minimal line diffs with Eugene W. Myers' linear-space algorithm, format patch-compatible unified or diff-only output, and parse unified diffs into Diff, Chunk, and Line values—byte-identical to sebastian/diff 9.0.1 with zero core dependencies."
+install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-diff laravel-rust-diff"
+
+[[feature]]
+title = "Linear-space Myers diff"
+text = "O((N + M) * D) time and O(N + M) space with contiguous removed-before-added normalization and iterative stack safety."
+
+[[feature]]
+title = "Strict unified diffs"
+text = "Generates patch and git apply compatible hunks with configurable context, thresholds, range collapsing, and file timestamps."
+
+[[feature]]
+title = "PHPUnit-style and diff-only"
+text = "Supports @@ @@ hunks without line numbers, DiffOnlyOutputBuilder for changed lines only, and custom DiffOutputBuilder traits."
+
+[[feature]]
+title = "Unified diff parser"
+text = "Parses single- and multi-file patches into Diff, Chunk, and Line structs while keeping header-like content lines intact."
+
+[[feature]]
+title = "Zero-dependency core"
+text = "laravel-rust-diff-core has zero runtime dependencies, forbids unsafe code, and matches 90 PHP-generated parity fixtures."
+
+[[feature]]
+title = "Laravel 0.3 adapter"
+text = "DiffServiceProvider binds DiffConfig (with DIFF_* env overrides) and a thread-safe DiffService in the container."
+
+[[example]]
+title = "Generate a strict unified diff"
+lang = "rust"
+code = """
+use laravel_rust_diff::{Differ, StrictUnifiedDiffOutputBuilder};
+
+let builder = StrictUnifiedDiffOutputBuilder::for_files("a/app.toml", "b/app.toml");
+let differ = Differ::new(builder);
+let patch = differ.diff("port = 8080\n", "port = 9090\n");
+
+assert_eq!(
+    patch,
+    "--- a/app.toml\n+++ b/app.toml\n@@ -1 +1 @@\n-port = 8080\n+port = 9090\n"
+);
+"""
+
+[[example]]
+title = "Parse a unified diff into hunks"
+lang = "rust"
+code = """
+use laravel_rust_diff::{LineType, Parser};
+
+let patch = "--- a/demo.txt\n+++ b/demo.txt\n@@ -1,2 +1,2 @@\n keep\n-old\n+new\n";
+let diffs = Parser::new().parse(patch);
+
+assert_eq!(diffs[0].from(), "a/demo.txt");
+assert_eq!(diffs[0].chunks()[0].lines()[1].line_type(), LineType::Removed);
+assert_eq!(diffs[0].chunks()[0].lines()[2].line_type(), LineType::Added);
+"""
+
+[[example]]
+title = "Register DiffServiceProvider in Laravel"
+lang = "rust"
+code = """
+use laravel::Application;
+use laravel_rust_diff::{DiffConfig, DiffServiceProvider};
+
+let _app = Application::configure()
+    .with_providers(|providers| {
+        providers.add(DiffServiceProvider);
+    })
+    .with_config(|config, _| {
+        config.set(DiffConfig::default().with_context_lines(2));
+    });
+"""
