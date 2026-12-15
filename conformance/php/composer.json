@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-diff-conformance",
+    "description": "The PHP oracle for laravel-rust-diff's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "sebastian/diff": "9.0.1"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
