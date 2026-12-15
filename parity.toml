@@ -5,7 +5,7 @@ schema = 1
 [upstream]
 package = "sebastian/diff"
 version = "9.0.1"
-commit = "a2df6626c1baf31d5a88674882a3072f151b5a26"     # the full commit SHA of that release
+commit = "a2df6626c1baf31d5a88674882a3072f151b5a26"
 license = "BSD-3-Clause"
 url = "https://github.com/sebastianbergmann/diff"
 
@@ -23,19 +23,356 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 90
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# --- Myers diff engine ---
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of sebastian/diff"
-status = "planned"
+id = "myers.calculate"
+upstream = "MyersDiff::calculate() linear-space O((N+M)D) Myers diff with REMOVED-before-ADDED normalization"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_myers",
+  "crates/laravel-rust-diff-core/tests/unit.rs::myers_round_trip_property_across_deterministic_inputs",
+  "conformance/cases/myers.json#myers-both-empty",
+  "conformance/cases/myers.json#myers-completely-distinct",
+  "conformance/cases/myers.json#myers-strict-string-comparison",
+  "conformance/cases/myers.json#myers-reversed-eight",
+  "conformance/cases/myers.json#myers-interleaved-normalization",
+]
+
+# --- Differ ---
+
+[[ability]]
+id = "differ.diff_strings"
+upstream = "Differ::diff(string, string) splits lines and renders via DiffOutputBuilderInterface"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_diff_only",
+  "conformance/cases/strict_unified.json#strict-sample-six-lines",
+  "conformance/cases/diff_only.json#diff-only-default-header",
+]
+
+[[ability]]
+id = "differ.diff_arrays"
+upstream = "Differ::diff(array, array) and Differ::diffToArray(array, array) diff token slices without splitting"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_differ",
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/differ.json#differ-array-basic",
+  "conformance/cases/differ.json#differ-array-line-ending-warning",
+  "conformance/cases/strict_unified.json#strict-array-diff",
+]
+
+[[ability]]
+id = "differ.diff_to_array"
+upstream = "Differ::diffToArray() returns raw [token, type] edit script entries with prefix/suffix trimming"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_differ",
+  "conformance/cases/differ.json#differ-single-char-change",
+  "conformance/cases/differ.json#differ-both-empty-strings",
+  "conformance/cases/differ.json#differ-identical-multiline",
+  "conformance/cases/differ.json#differ-utf8-multibyte",
+]
+
+[[ability]]
+id = "differ.split_lines"
+upstream = "Differ::splitStringByLines() splits on LF preserving LF/CRLF and embedded CR semantics"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_differ",
+  "crates/laravel-rust-diff-core/tests/unit.rs::split_string_by_lines_matches_php_cases",
+  "conformance/cases/differ.json#differ-split-lf-only",
+  "conformance/cases/differ.json#differ-split-mixed-endings-in-one-input",
+  "conformance/cases/differ.json#differ-split-leading-newline-no-trailing",
+  "conformance/cases/differ.json#differ-split-embedded-cr-before-lf",
+  "conformance/cases/differ.json#differ-split-embedded-cr-no-lf",
+]
+
+[[ability]]
+id = "differ.line_ending_warning"
+upstream = "Differ::detectUnmatchedLineEndings() prepends DIFF_LINE_END_WARNING when both sides have different line break sets"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_differ",
+  "conformance/cases/differ.json#differ-line-ending-warning-crlf-vs-lf",
+  "conformance/cases/differ.json#differ-line-ending-warning-cr-vs-lf",
+  "conformance/cases/differ.json#differ-line-ending-warning-suppressed-single-line-no-break",
+  "conformance/cases/differ.json#differ-line-ending-warning-same-mixed-set-no-warning",
+  "conformance/cases/differ.json#differ-line-ending-warning-subset-triggers-warning",
+]
+
+[[ability]]
+id = "differ.associative_array_keys"
+upstream = "Differ::getArrayDiffParted() trims associative PHP arrays by matching both key and value on the prefix"
+status = "diverged"
+core = false
+reason = "Rust slices (&[S]) are positionally indexed rather than PHP hybrid int/string maps; Differ::diff_slices and Differ::diff_slices_to_array perform positional prefix and suffix trimming on typed string slices, and MyersDiff::calculate works on arbitrary generic slices &[T]."
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_differ",
+  "conformance/cases/differ.json#differ-array-basic",
+]
+
+# --- Output builders ---
+
+[[ability]]
+id = "output.builder_interface"
+upstream = "DiffOutputBuilderInterface::getDiff() allows custom output builders to be passed to Differ"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/unit.rs::custom_output_builder_works_with_differ",
+]
+
+[[ability]]
+id = "output.strict_unified.default"
+upstream = "StrictUnifiedDiffOutputBuilder default unified diff output with file headers, hunks, and empty output when identical"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-basic-no-newline",
+  "conformance/cases/strict_unified.json#strict-identical-returns-empty",
+  "conformance/cases/strict_unified.json#strict-empty-to-lines",
+  "conformance/cases/strict_unified.json#strict-lines-to-empty",
+  "conformance/cases/strict_unified.json#strict-multiple-hunks-blank-lines",
+  "conformance/cases/strict_unified.json#strict-empty-entries",
+]
+
+[[ability]]
+id = "output.strict_unified.file_dates"
+upstream = "StrictUnifiedDiffOutputBuilder fromFileDate and toFileDate tab-separated header timestamps"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-file-dates-no-collapse",
+]
+
+[[ability]]
+id = "output.strict_unified.custom_header"
+upstream = "StrictUnifiedDiffOutputBuilder custom header option (precedence, newline normalization, empty header)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-custom-header",
+  "conformance/cases/strict_unified.json#strict-custom-header-precedence",
+  "conformance/cases/strict_unified.json#strict-custom-header-no-trailing-newline",
+  "conformance/cases/strict_unified.json#strict-empty-header",
+]
+
+[[ability]]
+id = "output.strict_unified.context_and_threshold"
+upstream = "StrictUnifiedDiffOutputBuilder contextLines and commonLineThreshold hunk splitting"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-context-zero",
+  "conformance/cases/strict_unified.json#strict-context-one",
+  "conformance/cases/strict_unified.json#strict-context-large",
+  "conformance/cases/strict_unified.json#strict-threshold-two-context-one",
+  "conformance/cases/strict_unified.json#strict-threshold-one-context-zero",
+  "conformance/cases/strict_unified.json#strict-eof-context-cutoff-without-warning",
+  "conformance/cases/strict_unified.json#strict-eof-context-cutoff-with-warning",
+]
+
+[[ability]]
+id = "output.strict_unified.collapse_ranges"
+upstream = "StrictUnifiedDiffOutputBuilder collapseRanges option omitting ,1 on single-line ranges"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-file-dates-no-collapse",
+  "conformance/cases/strict_unified.json#strict-collapse-ranges-true",
+]
+
+[[ability]]
+id = "output.strict_unified.add_line_numbers"
+upstream = "StrictUnifiedDiffOutputBuilder addLineNumbers option toggling @@ -from,range +to,range @@ vs @@ @@"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "crates/laravel-rust-diff-core/tests/unit.rs::unified_preset_matches_phpunit_style",
+  "conformance/cases/strict_unified.json#strict-no-line-numbers",
+]
+
+[[ability]]
+id = "output.strict_unified.eof_newline_warning"
+upstream = "StrictUnifiedDiffOutputBuilder emitNoLineEndEofWarning option controlling No newline at end of file markers"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-from-missing-eof-newline",
+  "conformance/cases/strict_unified.json#strict-to-missing-eof-newline",
+  "conformance/cases/strict_unified.json#strict-lf-to-cr",
+  "conformance/cases/strict_unified.json#strict-cr-to-lf",
+  "conformance/cases/strict_unified.json#strict-suppress-eof-warning",
+]
+
+[[ability]]
+id = "output.strict_unified.line_end_warning"
+upstream = "StrictUnifiedDiffOutputBuilder emitDiffLineEndWarning option (suppressed by default, rendered when true)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-emit-line-end-warning-enabled",
+  "conformance/cases/strict_unified.json#strict-emit-line-end-warning-mixed-crlf-cr",
+  "conformance/cases/strict_unified.json#strict-emit-line-end-warning-suppressed-default",
+]
+
+[[ability]]
+id = "output.strict_unified.validation"
+upstream = "StrictUnifiedDiffOutputBuilder validates options and throws ConfigurationException on invalid configuration"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-config-missing-from-file",
+  "conformance/cases/strict_unified.json#strict-config-missing-to-file",
+  "conformance/cases/strict_unified.json#strict-config-zero-threshold",
+  "conformance/cases/strict_unified.json#strict-config-negative-threshold",
+  "conformance/cases/strict_unified.json#strict-config-negative-context",
+]
+
+[[ability]]
+id = "output.strict_unified.reuse"
+upstream = "StrictUnifiedDiffOutputBuilder can be reused across multiple Differ::diff() calls without leaking state"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_strict_unified",
+  "conformance/cases/strict_unified.json#strict-reuse-builder",
+]
+
+[[ability]]
+id = "output.diff_only"
+upstream = "DiffOnlyOutputBuilder emits optional header, changed +/- lines, and line-ending warnings"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_diff_only",
+  "conformance/cases/diff_only.json#diff-only-default-header",
+  "conformance/cases/diff_only.json#diff-only-empty-header-line-end-warning",
+  "conformance/cases/diff_only.json#diff-only-empty-header-no-trailing-newline",
+  "conformance/cases/diff_only.json#diff-only-identical-empty-header",
+  "conformance/cases/diff_only.json#diff-only-skips-unchanged-blank-lines",
+  "conformance/cases/diff_only.json#diff-only-custom-header-no-newline-identical",
+  "conformance/cases/diff_only.json#diff-only-custom-header-with-newline-identical",
+  "conformance/cases/diff_only.json#diff-only-cr-ending-not-doubled",
+]
+
+# --- Unified diff parser and models ---
+
+[[ability]]
+id = "parser.single_file"
+upstream = "Parser::parse() parses single-file unified diffs including git metadata, timestamps, and quoted filenames"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "conformance/cases/parser.json#parser-empty-input",
+  "conformance/cases/parser.json#parser-no-diff-headers",
+  "conformance/cases/parser.json#parser-single-file-single-hunk",
+  "conformance/cases/parser.json#parser-single-file-multiple-chunks-with-timestamps",
+  "conformance/cases/parser.json#parser-spaces-in-filenames",
+  "conformance/cases/parser.json#parser-quoted-spaces-with-timestamp",
+  "conformance/cases/parser.json#parser-removed-lines",
+]
+
+[[ability]]
+id = "parser.multi_file"
+upstream = "Parser::parse() parses multi-file unified diffs and recovers after hunks with fewer lines than announced"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "conformance/cases/parser.json#parser-multiple-files",
+  "conformance/cases/parser.json#parser-short-chunk-then-next-file",
+  "conformance/cases/parser.json#parser-trailing-header-without-chunks",
+]
+
+[[ability]]
+id = "parser.chunk_ranges"
+upstream = "Parser::parse() parses @@ -start[,startRange] +end[,endRange] @@ headers with default range 1 and zero ranges"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "crates/laravel-rust-diff-core/tests/unit.rs::strict_unified_round_trips_through_parser",
+  "conformance/cases/parser.json#parser-zero-and-omitted-ranges",
+]
+
+[[ability]]
+id = "parser.header_like_content"
+upstream = "Parser::parse() tracks remaining hunk lines so header-like content lines are not mistaken for file headers"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "conformance/cases/parser.json#parser-header-like-content-lines",
+  "conformance/cases/parser.json#parser-no-newline-at-eof-marker",
+  "conformance/cases/parser.json#parser-empty-context-line",
+]
+
+[[ability]]
+id = "parser.line_endings"
+upstream = "Parser::parse() handles LF, CRLF, and CR line breaks in unified diff input"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "conformance/cases/parser.json#parser-crlf-and-cr-line-endings",
+]
+
+[[ability]]
+id = "model.diff"
+upstream = "Diff value object (from, to, chunks, setChunks, iteration over chunks)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/unit.rs::model_diff_chunk_line_accessors_and_iteration",
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "conformance/cases/parser.json#parser-single-file-single-hunk",
+]
+
+[[ability]]
+id = "model.chunk"
+upstream = "Chunk value object (start, startRange, end, endRange, lines, setLines, iteration over lines)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/unit.rs::model_diff_chunk_line_accessors_and_iteration",
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "conformance/cases/parser.json#parser-single-file-multiple-chunks-with-timestamps",
+]
+
+[[ability]]
+id = "model.line"
+upstream = "Line value object (content, type, isAdded, isRemoved, isUnchanged)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-diff-core/tests/unit.rs::model_diff_chunk_line_accessors_and_iteration",
+  "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
+  "conformance/cases/parser.json#parser-removed-lines",
+]

@@ -1,0 +1,24 @@
+[package]
+name = "laravel-rust-diff-core"
+description = "Rust port of sebastian/diff: framework-free Myers line diff, unified and diff-only output builders, and unified diff parser. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-diff-core"
+readme = "README.md"
+keywords = ["laravel", "diff", "sebastian", "unified-diff", "myers"]
+categories = ["text-processing", "parser-implementations"]
+include = ["src/**", "README.md", "LICENSE", "NOTICE", "LICENSES/**", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
