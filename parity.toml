@@ -23,7 +23,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 93
+count = 101
 source = "self"
 
 [parity]
@@ -45,6 +45,8 @@ tests = [
   "conformance/cases/myers.json#myers-strict-string-comparison",
   "conformance/cases/myers.json#myers-reversed-eight",
   "conformance/cases/myers.json#myers-interleaved-normalization",
+  "conformance/cases/myers.json#myers-forward-tie-break",
+  "conformance/cases/myers.json#myers-backward-tie-break",
 ]
 
 # --- Differ ---
@@ -151,6 +153,8 @@ tests = [
   "conformance/cases/strict_unified.json#strict-lines-to-empty",
   "conformance/cases/strict_unified.json#strict-multiple-hunks-blank-lines",
   "conformance/cases/strict_unified.json#strict-empty-entries",
+  "conformance/cases/strict_unified.json#strict-default-threshold-keeps-one-hunk",
+  "conformance/cases/strict_unified.json#strict-default-threshold-splits-hunks",
 ]
 
 [[ability]]
@@ -190,6 +194,7 @@ tests = [
   "conformance/cases/strict_unified.json#strict-threshold-one-context-zero",
   "conformance/cases/strict_unified.json#strict-eof-context-cutoff-without-warning",
   "conformance/cases/strict_unified.json#strict-eof-context-cutoff-with-warning",
+  "conformance/cases/strict_unified.json#strict-default-threshold-splits-hunks",
 ]
 
 [[ability]]
@@ -297,6 +302,7 @@ tests = [
   "conformance/cases/parser.json#parser-spaces-in-filenames",
   "conformance/cases/parser.json#parser-quoted-spaces-with-timestamp",
   "conformance/cases/parser.json#parser-header-whitespace-before-quote",
+  "conformance/cases/parser.json#parser-index-line-without-hex-digits",
   "conformance/cases/parser.json#parser-removed-lines",
 ]
 
@@ -333,6 +339,9 @@ tests = [
   "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
   "conformance/cases/parser.json#parser-header-like-content-lines",
   "conformance/cases/parser.json#parser-chunk-header-other-whitespace",
+  "conformance/cases/parser.json#parser-stray-file-header-line-is-metadata",
+  "conformance/cases/parser.json#parser-eof-marker-keeps-from-count",
+  "conformance/cases/parser.json#parser-eof-marker-keeps-to-count",
   "conformance/cases/parser.json#parser-no-newline-at-eof-marker",
   "conformance/cases/parser.json#parser-empty-context-line",
 ]

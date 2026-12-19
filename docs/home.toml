@@ -20,7 +20,7 @@ text = "Parses single- and multi-file patches into Diff, Chunk, and Line structs
 
 [[feature]]
 title = "Zero-dependency core"
-text = "laravel-rust-diff-core has zero runtime dependencies, forbids unsafe code, and matches 93 PHP-generated parity fixtures."
+text = "laravel-rust-diff-core has zero runtime dependencies, forbids unsafe code, and matches 101 PHP-generated parity fixtures."
 
 [[feature]]
 title = "Laravel 0.4 adapter"
