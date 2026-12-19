@@ -162,6 +162,11 @@ impl Chunk {
     pub fn set_lines(&mut self, lines: Vec<Line>) {
         self.lines = lines;
     }
+
+    /// Appends a line to this hunk.
+    pub(crate) fn push_line(&mut self, line: Line) {
+        self.lines.push(line);
+    }
 }
 
 impl IntoIterator for Chunk {

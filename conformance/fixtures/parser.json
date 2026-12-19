@@ -574,6 +574,89 @@
                     }
                 ]
             }
+        },
+        {
+            "id": "parser-chunk-header-other-whitespace",
+            "out": {
+                "diffs": [
+                    {
+                        "from": "a/notes.txt",
+                        "to": "b/notes.txt",
+                        "chunks": [
+                            {
+                                "start": 1,
+                                "startRange": 1,
+                                "end": 1,
+                                "endRange": 1,
+                                "lines": [
+                                    {
+                                        "type": 2,
+                                        "content": "old"
+                                    },
+                                    {
+                                        "type": 1,
+                                        "content": "new"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "parser-header-whitespace-before-quote",
+            "out": {
+                "diffs": [
+                    {
+                        "from": " ",
+                        "to": "b/notes.txt",
+                        "chunks": [
+                            {
+                                "start": 1,
+                                "startRange": 1,
+                                "end": 1,
+                                "endRange": 1,
+                                "lines": [
+                                    {
+                                        "type": 2,
+                                        "content": "old"
+                                    },
+                                    {
+                                        "type": 1,
+                                        "content": "new"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "parser-line-numbers-above-php-int-max",
+            "out": {
+                "diffs": [
+                    {
+                        "from": "a/notes.txt",
+                        "to": "b/notes.txt",
+                        "chunks": [
+                            {
+                                "start": 9223372036854775807,
+                                "startRange": 12,
+                                "end": 9223372036854775807,
+                                "endRange": 7,
+                                "lines": [
+                                    {
+                                        "type": 3,
+                                        "content": "context"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
         }
     ]
 }

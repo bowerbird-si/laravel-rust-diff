@@ -159,6 +159,27 @@ fn split_string_by_lines_matches_php_cases() {
 }
 
 #[test]
+fn parser_file_names_are_text() {
+    let parser = Parser::new();
+
+    // The NEL character ends a file name, as it does in PHP.
+    let diffs = parser.parse("--- a\u{85}b\t2026-01-01\n+++ b\n@@ -1 +1 @@\n");
+    assert_eq!(diffs[0].from(), "a");
+    assert_eq!(diffs[0].to(), "b");
+
+    // PHP matches this header too, with the one-byte name `0xc2`; here the name is empty.
+    let diffs = parser.parse("--- \u{85}b\n+++ b\n@@ -1 +1 @@\n");
+    assert_eq!(diffs.len(), 1);
+    assert_eq!((diffs[0].from(), diffs[0].to()), ("", "b"));
+
+    // PHP matches bytes and cuts these names inside the character (its `from()` holds `a/`
+    // and the first byte of `內`, which is invalid UTF-8). The port reads text and keeps them.
+    let diffs = parser.parse("--- a/內容.txt\n+++ b/內容.txt\n@@ -1 +1 @@\n");
+    assert_eq!(diffs[0].from(), "a/內容.txt");
+    assert_eq!(diffs[0].to(), "b/內容.txt");
+}
+
+#[test]
 fn unified_preset_matches_phpunit_style() {
     let differ = Differ::new(StrictUnifiedDiffOutputBuilder::unified());
     assert_eq!(

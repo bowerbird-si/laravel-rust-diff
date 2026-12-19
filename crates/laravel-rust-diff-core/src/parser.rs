@@ -115,21 +115,19 @@ impl Parser {
 
 fn parse_file_diff(diff: &mut Diff, lines: &[&str]) {
     let mut chunks: Vec<Chunk> = Vec::new();
-    let mut diff_lines: Vec<Line> = Vec::new();
 
     for &line in lines {
         if let Some((start, start_range, end, end_range)) = parse_chunk_header(line) {
             chunks.push(Chunk::new(start, start_range, end, end_range, Vec::new()));
-            diff_lines.clear();
             continue;
         }
 
+        // Lines before the first chunk header belong to no chunk and are dropped.
+        let Some(chunk) = chunks.last_mut() else {
+            continue;
+        };
         let (line_type, content) = parse_chunk_line(line);
-        diff_lines.push(Line::new(line_type, content));
-
-        if let Some(chunk) = chunks.last_mut() {
-            chunk.set_lines(diff_lines.clone());
-        }
+        chunk.push_line(Line::new(line_type, content));
     }
 
     diff.set_chunks(chunks);
@@ -165,37 +163,56 @@ fn split_line_breaks(input: &str) -> Vec<&str> {
 }
 
 /// Matches `#^---\h+"?(?P<file>[^\v\t"]+)#` (or with `+++`).
+///
+/// One difference from PHP: the file name is text. The NEL character (U+0085) ends it as `\v`
+/// does, but a character whose UTF-8 encoding merely contains the byte `0x85` (such as `內`)
+/// does not: PHP matches bytes, cuts such a name inside the character and returns invalid
+/// UTF-8. The same header lines match, and a name that PHP reduces to lead bytes is empty.
 fn parse_file_header<'a>(line: &'a str, prefix: &str) -> Option<&'a str> {
     let rest = line.strip_prefix(prefix)?;
     let bytes = rest.as_bytes();
 
-    // Require at least one horizontal whitespace byte (`\h` in ASCII/UTF-8: space or tab).
-    let mut pos = 0;
-    while pos < bytes.len() && matches!(bytes[pos], b' ' | b'\t') {
-        pos += 1;
+    // `\h+`: at least one horizontal whitespace byte (`\h`: space or tab).
+    let mut whitespace_end = 0;
+    while whitespace_end < bytes.len() && matches!(bytes[whitespace_end], b' ' | b'\t') {
+        whitespace_end += 1;
     }
-    if pos == 0 {
+    if whitespace_end == 0 {
         return None;
     }
 
-    if pos < bytes.len() && bytes[pos] == b'"' {
-        pos += 1;
-    }
+    // `\h+` gives back horizontal whitespace until `"?` is followed by a non-empty file name,
+    // as the regex engine backtracks: `---  "` has the file name ` "`.
+    for end in (1..=whitespace_end).rev() {
+        let start = if bytes.get(end) == Some(&b'"') {
+            end + 1
+        } else {
+            end
+        };
+        let stop = (start..bytes.len())
+            .find(|&i| ends_file_name(bytes, i))
+            .unwrap_or(bytes.len());
 
-    let file_start = pos;
-    while pos < bytes.len() {
-        let b = bytes[pos];
-        if matches!(b, b'\t' | b'"' | b'\n' | 0x0b | 0x0c | b'\r') {
-            break;
+        // PHP's `+` needs one byte. A name that starts with NEL leaves only its lead byte
+        // there, and matches with an empty name.
+        if stop > start || bytes.get(start) == Some(&0xc2) {
+            return Some(&rest[start..stop]);
         }
-        pos += 1;
     }
 
-    if pos == file_start {
-        return None;
-    }
+    None
+}
 
-    Some(&rest[file_start..pos])
+/// Whether the byte at `index` ends a file name (`[^\v\t"]`): a tab, a quote, or `\v`, which
+/// in PHP's byte mode is a line feed, a vertical tab, a form feed, a carriage return or the
+/// byte `0x85`.
+fn ends_file_name(bytes: &[u8], index: usize) -> bool {
+    match bytes[index] {
+        b'\t' | b'"' | b'\n' | 0x0b | 0x0c | b'\r' => true,
+        // U+0085 is `0xc2 0x85`; `index` is where the character starts.
+        0xc2 => bytes.get(index + 1) == Some(&0x85),
+        _ => false,
+    }
 }
 
 /// Matches `/^(?:diff --git |index [\da-f.]+|(?:---|\+\+\+) [ab]\/)/`.
@@ -268,7 +285,7 @@ fn parse_chunk_line(line: &str) -> (LineType, &str) {
 }
 
 fn is_pcre_ws(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\n' | 0x0c | b'\r')
+    matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 
 fn skip_ascii_ws(s: &str) -> &str {
@@ -298,6 +315,7 @@ fn take_usize(s: &str) -> Option<(usize, &str)> {
     if i == 0 {
         return None;
     }
-    let num = s[..i].parse::<usize>().unwrap_or(usize::MAX);
+    // PHP casts the digits to an int, which saturates at `PHP_INT_MAX`.
+    let num = s[..i].parse::<u64>().unwrap_or(u64::MAX).min(isize::MAX as u64) as usize;
     Some((num, &s[i..]))
 }

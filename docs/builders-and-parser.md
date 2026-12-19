@@ -66,3 +66,5 @@ Implement `DiffOutputBuilder` to render raw `DiffEntry<String>` slices into any 
 - `Line`: `content()`, `line_type()` (`LineType::Added`, `LineType::Removed`, `LineType::Unchanged`), and predicates `is_added()`, `is_removed()`, `is_unchanged()`.
 
 `Parser` tracks the remaining original and target line counts declared by each `@@ -start,range +end,range @@` header. While a hunk is active, content lines that happen to start with `---`, `+++`, or `diff --git` are kept as hunk lines rather than starting a new file diff. If a hunk ends early and a non-hunk line appears, the parser resets line tracking and continues with the next file.
+
+A file name runs from after `---` or `+++` and its whitespace (and an optional opening quote) to the first tab, quote or line break, so timestamps after a tab are not part of it. NEL (U+0085) ends a name too. Other characters are never split: PHP's byte-oriented parser cuts a name at the byte `0x85`, which also occurs inside characters such as `內`, and returns invalid UTF-8 there. Line numbers in hunk headers that exceed PHP's integer range read as `isize::MAX`, as PHP clamps them.

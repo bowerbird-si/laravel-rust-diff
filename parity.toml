@@ -23,12 +23,12 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 90
+count = 93
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-15
+verified = 2026-12-19
 
 # --- Myers diff engine ---
 
@@ -296,6 +296,7 @@ tests = [
   "conformance/cases/parser.json#parser-single-file-multiple-chunks-with-timestamps",
   "conformance/cases/parser.json#parser-spaces-in-filenames",
   "conformance/cases/parser.json#parser-quoted-spaces-with-timestamp",
+  "conformance/cases/parser.json#parser-header-whitespace-before-quote",
   "conformance/cases/parser.json#parser-removed-lines",
 ]
 
@@ -320,6 +321,7 @@ tests = [
   "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
   "crates/laravel-rust-diff-core/tests/unit.rs::strict_unified_round_trips_through_parser",
   "conformance/cases/parser.json#parser-zero-and-omitted-ranges",
+  "conformance/cases/parser.json#parser-line-numbers-above-php-int-max",
 ]
 
 [[ability]]
@@ -330,6 +332,7 @@ core = true
 tests = [
   "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
   "conformance/cases/parser.json#parser-header-like-content-lines",
+  "conformance/cases/parser.json#parser-chunk-header-other-whitespace",
   "conformance/cases/parser.json#parser-no-newline-at-eof-marker",
   "conformance/cases/parser.json#parser-empty-context-line",
 ]
@@ -342,6 +345,16 @@ core = false
 tests = [
   "crates/laravel-rust-diff-core/tests/conformance.rs::conformance_parser",
   "conformance/cases/parser.json#parser-crlf-and-cr-line-endings",
+]
+
+[[ability]]
+id = "parser.file_name_text"
+upstream = "Parser::parse() file names from the --- and +++ headers, which PHP's byte-oriented patterns end at the byte 0x85"
+status = "diverged"
+core = false
+reason = "PHP matches bytes and cuts a file name at the byte 0x85, which is the NEL character and also occurs inside other characters such as 內 (U+5167); Diff::from() and Diff::to() then hold invalid UTF-8. The port reads text: the same header lines match, NEL ends a name, and every other character stays whole."
+tests = [
+  "crates/laravel-rust-diff-core/tests/unit.rs::parser_file_names_are_text",
 ]
 
 [[ability]]

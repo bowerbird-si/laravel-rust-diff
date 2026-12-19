@@ -104,27 +104,39 @@ impl MyersDiff {
                             raw.push(DiffEntry::new(token.clone(), DiffEntryKind::Removed));
                         }
                     } else {
-                        let (xs, ys, xe, ye) = Self::find_middle_snake(from, a_lo, a_hi, to, b_lo, b_hi);
-
                         // Push in reverse execution order: left range, middle snake, right range.
-                        stack.push(WorkItem::Range {
-                            a_lo: a_lo + xe,
-                            a_hi,
-                            b_lo: b_lo + ye,
-                            b_hi,
-                        });
-                        if xs < xe {
-                            stack.push(WorkItem::EmitOld {
-                                a_lo: a_lo + xs,
-                                a_hi: a_lo + xe,
-                            });
+                        match Self::find_middle_snake(from, a_lo, a_hi, to, b_lo, b_hi) {
+                            Some((xs, ys, xe, ye)) => {
+                                stack.push(WorkItem::Range {
+                                    a_lo: a_lo + xe,
+                                    a_hi,
+                                    b_lo: b_lo + ye,
+                                    b_hi,
+                                });
+                                if xs < xe {
+                                    stack.push(WorkItem::EmitOld {
+                                        a_lo: a_lo + xs,
+                                        a_hi: a_lo + xe,
+                                    });
+                                }
+                                stack.push(WorkItem::Range {
+                                    a_lo,
+                                    a_hi: a_lo + xs,
+                                    b_lo,
+                                    b_hi: b_lo + ys,
+                                });
+                            }
+                            // PHP throws `NoMiddleSnakeFoundException` here. Without a middle
+                            // snake the range is emitted as removed then added, which shrinks it.
+                            None => {
+                                for token in &from[a_lo..a_hi] {
+                                    raw.push(DiffEntry::new(token.clone(), DiffEntryKind::Removed));
+                                }
+                                for token in &to[b_lo..b_hi] {
+                                    raw.push(DiffEntry::new(token.clone(), DiffEntryKind::Added));
+                                }
+                            }
                         }
-                        stack.push(WorkItem::Range {
-                            a_lo,
-                            a_hi: a_lo + xs,
-                            b_lo,
-                            b_hi: b_lo + ys,
-                        });
                     }
                 }
             }
@@ -163,7 +175,7 @@ impl MyersDiff {
         b: &[T],
         b_lo: usize,
         b_hi: usize,
-    ) -> (usize, usize, usize, usize) {
+    ) -> Option<(usize, usize, usize, usize)> {
         let n = (a_hi - a_lo) as isize;
         let m = (b_hi - b_lo) as isize;
         let delta = n - m;
@@ -198,7 +210,7 @@ impl MyersDiff {
                 if delta_is_odd {
                     let kb = delta - k;
                     if kb > -d && kb < d && vf[idx] + vb[(offset + kb) as usize] >= n {
-                        return (xs as usize, ys as usize, x as usize, y as usize);
+                        return Some((xs as usize, ys as usize, x as usize, y as usize));
                     }
                 }
 
@@ -228,21 +240,20 @@ impl MyersDiff {
                 if !delta_is_odd {
                     let kf = delta - k;
                     if kf >= -d && kf <= d && vf[(offset + kf) as usize] + vb[idx] >= n {
-                        return (
+                        return Some((
                             (n - x) as usize,
                             (m - y) as usize,
                             (n - xs) as usize,
                             (m - ys) as usize,
-                        );
+                        ));
                     }
                 }
-
                 k += 2;
             }
         }
 
         // Unreachable when n > 0 and m > 0: Myers' bidirectional search always finds
         // an overlapping path within max_d = (n + m + 1) / 2 steps.
-        (0, 0, 0, 0)
+        None
     }
 }
