@@ -24,6 +24,8 @@ All fields match `SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder` 
 
 `DiffServiceProvider` populates `DiffConfig` via `DiffConfig::from_env(&env)`. Absent or unparseable variables fall back to the defaults below (`DIFF_COMMON_LINE_THRESHOLD=0` is ignored so the service always boots with a valid threshold):
 
+A `DiffConfig` with `common_line_threshold = 0` that is set in code or in a config file is not replaced: the provider's `boot` hook rejects it, and `Application::boot` fails with the `DiffError::InvalidConfiguration` message.
+
 | Environment variable | `DiffConfig` field | Default |
 | --- | --- | --- |
 | `DIFF_FROM_FILE` | `from_file` | `"Original"` |

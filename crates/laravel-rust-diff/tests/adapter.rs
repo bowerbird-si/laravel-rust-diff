@@ -105,3 +105,22 @@ async fn service_provider_binds_diff_service_in_container() {
     assert_eq!(parsed[0].chunks()[0].lines()[1].line_type(), LineType::Removed);
     assert_eq!(parsed[0].chunks()[0].lines()[2].line_type(), LineType::Added);
 }
+
+#[tokio::test]
+async fn service_provider_does_not_boot_with_an_invalid_config() {
+    let app = Application::configure()
+        .replace_env(Env::from_iter([("APP_ENV", "testing".to_owned())]))
+        .with_providers(|providers| {
+            providers.add(DiffServiceProvider);
+        })
+        .with_config(|config, _| {
+            config.set(DiffConfig::default().with_common_line_threshold(0));
+        })
+        .try_create()
+        .expect("create laravel application");
+
+    let Err(error) = app.boot().await else {
+        panic!("boot accepted a zero common_line_threshold");
+    };
+    assert!(format!("{error:#}").contains("commonLineThreshold"), "{error:#}");
+}

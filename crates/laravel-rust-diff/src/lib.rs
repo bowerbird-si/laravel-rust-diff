@@ -23,7 +23,7 @@
 
 use laravel::{
     config::{Config as LaravelConfig, Env},
-    container::Registrar,
+    container::{Container, Registrar},
     foundation::ServiceProvider,
 };
 
@@ -344,6 +344,11 @@ impl DiffService {
 
 /// Registers [`DiffConfig`] and a shared [`DiffService`] in Laravel's service container.
 ///
+/// The service is built from the config when it is first resolved. A [`DiffConfig`] that
+/// [`DiffService::new`] rejects, such as a `common_line_threshold` of zero, fails that
+/// resolution. The provider's `boot` hook resolves the service, so the application does not
+/// boot with an invalid configuration.
+///
 /// ```
 /// use laravel::Application;
 /// use laravel_rust_diff::{DiffConfig, DiffServiceProvider};
@@ -365,9 +370,15 @@ impl ServiceProvider for DiffServiceProvider {
     }
 
     fn register(&self, app: &mut Registrar) {
-        let diff_config = app.config().section::<DiffConfig>().clone();
-        let service = DiffService::new(diff_config).unwrap_or_default();
-        app.instance(service);
+        app.singleton(|app: Container| async move {
+            DiffService::new(app.config().section::<DiffConfig>().clone())
+                .map_err(|error| laravel::abort_with(500, error.to_string()))
+        });
+    }
+
+    async fn boot(&self, app: &Container) -> laravel::Result<()> {
+        app.resolve::<DiffService>().await?;
+        Ok(())
     }
 }
 
