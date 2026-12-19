@@ -5,7 +5,7 @@ Install `laravel-rust-diff` or its framework-free core crate, generate a unified
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024).
-- For the Laravel adapter: `laravel-rust` 0.3.
+- For the Laravel adapter: `laravel-rust` 0.4.
 
 ## Install
 

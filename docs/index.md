@@ -7,7 +7,7 @@ Community package, not affiliated with Laravel.
 `laravel-rust-diff` splits its implementation into two crates:
 
 - `laravel-rust-diff-core`: zero-dependency Myers linear-space diff engine, `Differ`, `StrictUnifiedDiffOutputBuilder`, `DiffOnlyOutputBuilder`, custom `DiffOutputBuilder` trait, and the unified diff `Parser` into `Diff`, `Chunk`, and `Line`.
-- `laravel-rust-diff`: Laravel for Rust 0.3 adapter re-exporting all core types and adding `DiffServiceProvider`, `DiffConfig`, and a container-managed `DiffService`.
+- `laravel-rust-diff`: Laravel for Rust 0.4 adapter re-exporting all core types and adding `DiffServiceProvider`, `DiffConfig`, and a container-managed `DiffService`.
 
 ## Reading order
 
