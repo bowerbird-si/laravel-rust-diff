@@ -12,13 +12,13 @@ Install `laravel-rust-diff` or its framework-free core crate, generate a unified
 Add the Laravel adapter crate to your project:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-diff laravel-rust-diff
+cargo add laravel-rust-diff
 ```
 
 If you do not need Laravel integration, depend on the zero-dependency core crate directly:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-diff laravel-rust-diff-core
+cargo add laravel-rust-diff-core
 ```
 
 ## Minimal example

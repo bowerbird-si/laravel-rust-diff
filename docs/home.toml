@@ -1,6 +1,6 @@
 tagline = "Rust port of sebastian/diff: Myers line diff, unified and diff-only output builders, and unified diff parser."
 lead = "Compute minimal line diffs with Eugene W. Myers' linear-space algorithm, format patch-compatible unified or diff-only output, and parse unified diffs into Diff, Chunk, and Line values, with the output of sebastian/diff 9.0.1 and zero dependencies in the core crate."
-install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-diff laravel-rust-diff"
+install = "cargo add laravel-rust-diff"
 
 [[feature]]
 title = "Linear-space Myers diff"

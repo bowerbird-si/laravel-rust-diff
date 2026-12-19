@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-19
+
 ### Added
 
 - Framework-free `laravel-rust-diff-core` crate porting `sebastian/diff` 9.0.1: `MyersDiff` linear-space algorithm, `Differ`, `StrictUnifiedDiffOutputBuilder`, `StrictUnifiedDiffOptions`, `DiffOnlyOutputBuilder`, custom `DiffOutputBuilder` trait, and the unified diff `Parser` into `Diff`, `Chunk`, and `Line`.

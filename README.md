@@ -1,7 +1,7 @@
 # laravel-rust-diff
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-diff/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-diff/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/diff/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20101%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT AND BSD-3-Clause](https://img.shields.io/badge/licence-MIT%20AND%20BSD--3--Clause-blue?style=flat)](#status-and-licence) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-diff/blob/main/crates/laravel-rust-diff/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-diff/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-diff/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-diff?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-diff) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-diff?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-diff) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20101%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT AND BSD-3-Clause](https://img.shields.io/badge/licence-MIT%20AND%20BSD--3--Clause-blue?style=flat)](#status-and-licence)
 <!-- /kit:badges -->
 
 Rust port of [`sebastian/diff`](https://github.com/sebastianbergmann/diff): Myers line diff, unified and diff-only output builders, and unified diff parser.
@@ -9,13 +9,13 @@ Rust port of [`sebastian/diff`](https://github.com/sebastianbergmann/diff): Myer
 It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
 that PHP itself generates.
 
-**Status:** in development, not released yet.
+**Status:** alpha.
 
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-diff = { git = "https://github.com/bowerbird-si/laravel-rust-diff" }
+laravel-rust-diff = "0.1"
 ```
 
 ```rust
