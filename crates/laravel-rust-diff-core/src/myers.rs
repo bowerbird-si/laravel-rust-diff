@@ -106,7 +106,8 @@ impl MyersDiff {
                     } else {
                         // Push in reverse execution order: left range, middle snake, right range.
                         match Self::find_middle_snake(from, a_lo, a_hi, to, b_lo, b_hi) {
-                            Some((xs, ys, xe, ye)) => {
+                            // Both smaller ranges must be smaller than this one for the loop to end.
+                            Some((xs, ys, xe, ye)) if (xs > 0 || ys > 0) && (xs < n || ys < m) => {
                                 stack.push(WorkItem::Range {
                                     a_lo: a_lo + xe,
                                     a_hi,
@@ -126,9 +127,10 @@ impl MyersDiff {
                                     b_hi: b_lo + ys,
                                 });
                             }
-                            // PHP throws `NoMiddleSnakeFoundException` here. Without a middle
-                            // snake the range is emitted as removed then added, which shrinks it.
-                            None => {
+                            // PHP throws `NoMiddleSnakeFoundException` when the search finds
+                            // nothing. Then, or with a snake that leaves a range unchanged, the
+                            // range is emitted as removed then added.
+                            _ => {
                                 for token in &from[a_lo..a_hi] {
                                     raw.push(DiffEntry::new(token.clone(), DiffEntryKind::Removed));
                                 }
