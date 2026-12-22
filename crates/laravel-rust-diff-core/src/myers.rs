@@ -51,6 +51,8 @@ impl MyersDiff {
     #[must_use]
     pub fn calculate<T: PartialEq + Clone>(&self, from: &[T], to: &[T]) -> Vec<DiffEntry<T>> {
         let mut raw = Vec::with_capacity(from.len().max(to.len()));
+        let mut vf = Vec::new();
+        let mut vb = Vec::new();
         let mut stack = vec![WorkItem::Range {
             a_lo: 0,
             a_hi: from.len(),
@@ -105,7 +107,7 @@ impl MyersDiff {
                         }
                     } else {
                         // Push in reverse execution order: left range, middle snake, right range.
-                        match Self::find_middle_snake(from, a_lo, a_hi, to, b_lo, b_hi) {
+                        match Self::find_middle_snake(from, a_lo, a_hi, to, b_lo, b_hi, &mut vf, &mut vb) {
                             // Both smaller ranges must be smaller than this one for the loop to end.
                             Some((xs, ys, xe, ye)) if (xs > 0 || ys > 0) && (xs < n || ys < m) => {
                                 stack.push(WorkItem::Range {
@@ -170,6 +172,7 @@ impl MyersDiff {
 
     /// Finds the middle snake of an optimal D-path through the edit graph using
     /// bidirectional search. Returns `(x_start, y_start, x_end, y_end)` relative to `(a_lo, b_lo)`.
+    #[allow(clippy::too_many_arguments)]
     fn find_middle_snake<T: PartialEq>(
         a: &[T],
         a_lo: usize,
@@ -177,6 +180,8 @@ impl MyersDiff {
         b: &[T],
         b_lo: usize,
         b_hi: usize,
+        vf: &mut Vec<isize>,
+        vb: &mut Vec<isize>,
     ) -> Option<(usize, usize, usize, usize)> {
         let n = (a_hi - a_lo) as isize;
         let m = (b_hi - b_lo) as isize;
@@ -185,8 +190,10 @@ impl MyersDiff {
         let max_d = (n + m + 1) / 2;
         let offset = max_d + 1;
         let size = (2 * max_d + 2) as usize;
-        let mut vf = vec![0isize; size];
-        let mut vb = vec![0isize; size];
+        vf.clear();
+        vf.resize(size, 0);
+        vb.clear();
+        vb.resize(size, 0);
 
         for d in 0..=max_d {
             // Forward pass.

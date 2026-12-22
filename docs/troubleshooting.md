@@ -49,3 +49,11 @@ Diagnose common configuration errors, unexpected diff formatting, and unified di
 **Cause:** In `sebastian/diff` 9.0.1, the final file diff at EOF is emitted only when at least one line was collected after its `---`/`+++` header pair.
 
 **Fix:** Ensure empty-change file headers are followed by a hunk header if you expect a `Diff` entry at EOF.
+
+## Slow diffs on large, completely disjoint inputs
+
+**Symptom:** Diffing two very large inputs that share almost no lines takes noticeable CPU time.
+
+**Cause:** Myers' linear-space algorithm runs in `O((N + M) · D)` time, where `D` is the edit distance (quadratic when `N` and `M` share nothing). Like PHP's `sebastian/diff`, `Differ` imposes no built-in input limit.
+
+**Fix:** Bound input byte length or line count before calling `Differ::diff` when diffing untrusted or very large files.

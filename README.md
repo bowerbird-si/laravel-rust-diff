@@ -1,7 +1,7 @@
 # laravel-rust-diff
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-diff/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-diff/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-diff?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-diff) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-diff?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-diff) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20101%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT AND BSD-3-Clause](https://img.shields.io/badge/licence-MIT%20AND%20BSD--3--Clause-blue?style=flat)](#status-and-licence)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-diff/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-diff/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-diff?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-diff) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-diff?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-diff) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20101%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT AND BSD-3-Clause](https://img.shields.io/badge/licence-MIT%20AND%20BSD--3--Clause-blue?style=flat)](#status-and-licence) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`sebastian/diff`](https://github.com/sebastianbergmann/diff): Myers line diff, unified and diff-only output builders, and unified diff parser.
@@ -82,7 +82,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-diff/blob/main/docs
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-26 tests · 101 PHP fixtures (counted by `kit readme`)
+26 tests · 101 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

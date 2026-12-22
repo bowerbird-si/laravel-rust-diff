@@ -316,23 +316,22 @@ impl StrictUnifiedDiffOutputBuilder {
     }
 
     fn write_diff_hunks(&self, output: &mut String, diff: &[DiffEntry<String>]) -> bool {
-        let mut entries: Vec<DiffEntry<String>> = diff.to_vec();
-        let upper_limit = entries.len();
+        // Track up to two synthetic "No newline at end of file" insertion points
+        // without cloning `diff` or allocating a temporary Vec.
+        let mut raw_markers = [0usize; 2];
+        let mut marker_len = 0usize;
 
-        // Detect "No newline at end of file" and insert synthetic markers into entries.
-        if let Some(last) = entries.last() {
+        if let Some(last) = diff.last() {
             if last.kind() == DiffEntryKind::Old {
                 if !last.value().ends_with('\n') {
-                    entries.push(DiffEntry::new(
-                        NO_LINE_END_EOF_WARNING_TEXT.to_owned(),
-                        DiffEntryKind::NoLineEndEofWarning,
-                    ));
+                    raw_markers[0] = diff.len();
+                    marker_len = 1;
                 }
             } else {
                 let mut find_added = true;
                 let mut find_removed = true;
-                for i in (0..upper_limit).rev() {
-                    let kind = entries[i].kind();
+                for i in (0..diff.len()).rev() {
+                    let kind = diff[i].kind();
                     let matched = match kind {
                         DiffEntryKind::Added if find_added => {
                             find_added = false;
@@ -346,14 +345,9 @@ impl StrictUnifiedDiffOutputBuilder {
                     };
 
                     if matched {
-                        if !entries[i].value().ends_with('\n') {
-                            entries.insert(
-                                i + 1,
-                                DiffEntry::new(
-                                    NO_LINE_END_EOF_WARNING_TEXT.to_owned(),
-                                    DiffEntryKind::NoLineEndEofWarning,
-                                ),
-                            );
+                        if !diff[i].value().ends_with('\n') {
+                            raw_markers[marker_len] = i + 1;
+                            marker_len += 1;
                         }
                         if !find_added && !find_removed {
                             break;
@@ -362,6 +356,16 @@ impl StrictUnifiedDiffOutputBuilder {
                 }
             }
         }
+
+        // Convert original insertion offsets into sorted post-insertion indices.
+        if marker_len == 2 {
+            if raw_markers[0] > raw_markers[1] {
+                raw_markers.swap(0, 1);
+            }
+            raw_markers[1] += 1;
+        }
+        let markers = &raw_markers[..marker_len];
+        let virtual_len = diff.len() + marker_len;
 
         let cut_off = self.common_line_threshold.max(self.context_lines);
         let mut changed = false;
@@ -372,8 +376,13 @@ impl StrictUnifiedDiffOutputBuilder {
         let mut to_start: usize = 1;
         let mut from_start: usize = 1;
 
-        for (i, entry) in entries.iter().enumerate() {
-            if entry.kind() == DiffEntryKind::Old {
+        for i in 0..virtual_len {
+            let kind = match Self::virtual_entry(diff, markers, i) {
+                Some(entry) => entry.kind(),
+                None => DiffEntryKind::NoLineEndEofWarning,
+            };
+
+            if kind == DiffEntryKind::Old {
                 let Some(capture) = hunk_capture else {
                     from_start += 1;
                     to_start += 1;
@@ -388,7 +397,8 @@ impl StrictUnifiedDiffOutputBuilder {
                     let context_start_offset = capture.min(self.context_lines);
 
                     self.write_hunk(
-                        &entries,
+                        diff,
+                        markers,
                         capture - context_start_offset,
                         i - cut_off + self.context_lines + 1,
                         from_start - context_start_offset,
@@ -413,7 +423,7 @@ impl StrictUnifiedDiffOutputBuilder {
 
             same_count = 0;
 
-            if entry.kind() == DiffEntryKind::NoLineEndEofWarning {
+            if kind == DiffEntryKind::NoLineEndEofWarning {
                 continue;
             }
 
@@ -423,11 +433,11 @@ impl StrictUnifiedDiffOutputBuilder {
                 hunk_capture = Some(i);
             }
 
-            if entry.kind() == DiffEntryKind::Added {
+            if kind == DiffEntryKind::Added {
                 to_range += 1;
             }
 
-            if entry.kind() == DiffEntryKind::Removed {
+            if kind == DiffEntryKind::Removed {
                 from_range += 1;
             }
         }
@@ -442,15 +452,16 @@ impl StrictUnifiedDiffOutputBuilder {
         from_range = from_range.saturating_sub(same_count);
         to_range = to_range.saturating_sub(same_count);
 
-        let last_i = entries.len().saturating_sub(1);
+        let last_i = virtual_len.saturating_sub(1);
         let diff_end_index = last_i
             .saturating_sub(same_count)
             .saturating_add(context_end_offset)
             .saturating_add(1)
-            .min(entries.len());
+            .min(virtual_len);
 
         self.write_hunk(
-            &entries,
+            diff,
+            markers,
             capture - context_start_offset,
             diff_end_index,
             from_start - context_start_offset,
@@ -464,10 +475,30 @@ impl StrictUnifiedDiffOutputBuilder {
         changed
     }
 
+    /// Returns `None` for a synthetic `NoLineEndEofWarning` marker inserted at
+    /// `idx`, or `Some(entry)` borrowing directly from `diff`.
+    fn virtual_entry<'a>(
+        diff: &'a [DiffEntry<String>],
+        markers: &[usize],
+        idx: usize,
+    ) -> Option<&'a DiffEntry<String>> {
+        let mut before = 0usize;
+        for &m in markers {
+            if idx == m {
+                return None;
+            }
+            if m < idx {
+                before += 1;
+            }
+        }
+        Some(&diff[idx - before])
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn write_hunk(
         &self,
         diff: &[DiffEntry<String>],
+        markers: &[usize],
         diff_start_index: usize,
         diff_end_index: usize,
         from_start: usize,
@@ -491,7 +522,15 @@ impl StrictUnifiedDiffOutputBuilder {
             output.push_str("@@ @@\n");
         }
 
-        for entry in &diff[diff_start_index..diff_end_index] {
+        for idx in diff_start_index..diff_end_index {
+            let Some(entry) = Self::virtual_entry(diff, markers, idx) else {
+                if self.emit_no_line_end_eof_warning {
+                    output.push_str(NO_LINE_END_EOF_WARNING_TEXT);
+                } else {
+                    output.push('\n');
+                }
+                continue;
+            };
             match entry.kind() {
                 DiffEntryKind::Added => {
                     *changed = true;

@@ -6,6 +6,15 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
+### Changed
+
+- Borrow `DiffEntry` slices in `StrictUnifiedDiffOutputBuilder::write_diff_hunks` by tracking the up-to-two synthetic EOF marker insertion indices instead of cloning the full entry vector (closes #6).
+- Reuse forward/backward diagonal buffers across sub-problems in `MyersDiff::calculate` / `find_middle_snake`.
+- Added `cargo fuzz` targets (`parse_unified`, `diff_and_parse`), recorded the UTF-8 file-name parsing decision in `design/decisions/0001-file-names-as-utf8-text.md`, documented Myers `O((N + M) · D)` complexity in `docs/troubleshooting.md`, and clamped expected parser chunk numbers in conformance tests for 32-bit portability.
+- Upgraded the package kit to v0.3.31 and added community support links (`SUPPORT.md` and README badge).
+
 ## [0.1.0] - 2026-12-19
 
 ### Added
