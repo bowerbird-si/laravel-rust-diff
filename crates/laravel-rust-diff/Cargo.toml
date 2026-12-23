@@ -16,7 +16,7 @@ authors.workspace = true
 
 [dependencies]
 laravel-rust.workspace = true
-laravel-rust-diff-core = { version = "0.1.1", path = "../laravel-rust-diff-core" }
+laravel-rust-diff-core = { version = "0.2.0", path = "../laravel-rust-diff-core" }
 
 [dev-dependencies]
 tokio = { version = "1", default-features = false, features = ["macros", "rt"] }

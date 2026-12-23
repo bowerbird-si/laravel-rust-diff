@@ -15,7 +15,7 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-laravel-rust-diff = "0.1"
+laravel-rust-diff = "0.2"
 ```
 
 ```rust
@@ -77,7 +77,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-diff/blob/main/docs
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-diff` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-diff` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 | `laravel-rust-diff-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
